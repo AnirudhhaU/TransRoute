@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<HBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.transroute.view.MainController"
+      stylesheets="@../css/style.css"
+      style="-fx-background-color: #060A14;">
+
+    <!-- ═══════════════════════════════════════════════
+         LEFT SIDEBAR
+    ════════════════════════════════════════════════ -->
+    <VBox styleClass="sidebar" prefWidth="230" minWidth="230" maxWidth="230">
+        <padding><Insets top="24" right="16" bottom="16" left="16"/></padding>
+
+        <!-- Brand -->
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <padding><Insets bottom="4"/></padding>
+            <Label text="⬡" styleClass="brand-icon"/>
+            <VBox spacing="1">
+                <Label text="TRANSROUTE" styleClass="brand-title"/>
+                <Label text="Transit Management" styleClass="brand-subtitle"/>
+            </VBox>
+        </HBox>
+
+        <Region prefHeight="20"/>
+        <Separator styleClass="sidebar-sep"/>
+        <Region prefHeight="16"/>
+
+        <Label text="NAVIGATION" styleClass="nav-heading"/>
+        <Region prefHeight="8"/>
+
+        <!-- Nav Buttons -->
+        <VBox spacing="4">
+            <Button fx:id="navFleet" text="🚍  Fleet Dashboard" styleClass="nav-btn"
+                    onAction="#handleNavFleet" maxWidth="Infinity" alignment="CENTER_LEFT"/>
+            <Button fx:id="navRoutes" text="🗺  Route Assignment" styleClass="nav-btn"
+                    onAction="#handleNavRoutes" maxWidth="Infinity" alignment="CENTER_LEFT"/>
+            <Button fx:id="navBooking" text="🎟  Booking" styleClass="nav-btn"
+                    onAction="#handleNavBooking" maxWidth="Infinity" alignment="CENTER_LEFT"/>
+            <Button fx:id="navMaint" text="🔧  Maintenance" styleClass="nav-btn"
+                    onAction="#handleNavMaint" maxWidth="Infinity" alignment="CENTER_LEFT"/>
+        </VBox>
+
+        <!-- Spacer -->
+        <VBox VBox.vgrow="ALWAYS"/>
+
+        <Separator styleClass="sidebar-sep"/>
+        <Region prefHeight="10"/>
+        <Label fx:id="lblSaveStatus" styleClass="save-status" text="● Ready"/>
+        <Region prefHeight="6"/>
+        <Button text="💾  Save Data" styleClass="btn-save" onAction="#handleSave" maxWidth="Infinity"/>
+    </VBox>
+
+    <!-- ═══════════════════════════════════════════════
+         MAIN CONTENT AREA
+    ════════════════════════════════════════════════ -->
+    <BorderPane HBox.hgrow="ALWAYS" style="-fx-background-color: #0B1120;">
+
+        <!-- ── TOP HEADER ── -->
+        <top>
+            <HBox styleClass="header-bar" alignment="CENTER_LEFT" spacing="14">
+                <padding><Insets top="14" right="24" bottom="14" left="24"/></padding>
+                <Label fx:id="lblActiveSection" text="Fleet Dashboard" styleClass="header-title"/>
+                <HBox HBox.hgrow="ALWAYS"/>
+                <HBox spacing="10" alignment="CENTER">
+                    <VBox styleClass="stat-badge" alignment="CENTER" spacing="1">
+                        <Label text="FLEET" styleClass="stat-badge-label"/>
+                        <Label fx:id="lblFleetCount" text="0" styleClass="stat-badge-value"
+                               style="-fx-text-fill:#00D4FF;"/>
+                    </VBox>
+                    <VBox styleClass="stat-badge" alignment="CENTER" spacing="1">
+                        <Label text="PASSENGERS" styleClass="stat-badge-label"/>
+                        <Label fx:id="lblPassengerCount" text="0" styleClass="stat-badge-value"
+                               style="-fx-text-fill:#69F0AE;"/>
+                    </VBox>
+                    <VBox styleClass="stat-badge" alignment="CENTER" spacing="1">
+                        <Label text="TASKS" styleClass="stat-badge-label"/>
+                        <Label fx:id="lblMaintCount" text="0" styleClass="stat-badge-value"
+                               style="-fx-text-fill:#FFD740;"/>
+                    </VBox>
+                </HBox>
+            </HBox>
+        </top>
+
+        <!-- ── STACKED CONTENT PANES ── -->
+        <center>
+            <StackPane fx:id="contentStack" style="-fx-background-color: #0B1120;">
+
+                <!-- ── PANE 0: FLEET DASHBOARD ── -->
+                <VBox fx:id="paneFleet" spacing="14" styleClass="content-pane" visible="true" managed="true">
+                    <padding><Insets top="20" right="24" bottom="20" left="24"/></padding>
+
+                    <!-- Summary Cards -->
+                    <HBox spacing="14">
+                        <VBox styleClass="summary-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="4">
+                            <Label text="🚍" style="-fx-font-size:22px;"/>
+                            <Label fx:id="lblStatVehicles" text="0" styleClass="summary-value"/>
+                            <Label text="Total Vehicles" styleClass="summary-label"/>
+                        </VBox>
+                        <VBox styleClass="summary-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="4">
+                            <Label text="🔵" style="-fx-font-size:22px;"/>
+                            <Label fx:id="lblStatTransit" text="0" styleClass="summary-value"
+                                   style="-fx-text-fill:#00B8FF;"/>
+                            <Label text="In Transit" styleClass="summary-label"/>
+                        </VBox>
+                        <VBox styleClass="summary-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="4">
+                            <Label text="💺" style="-fx-font-size:22px;"/>
+                            <Label fx:id="lblStatSeats" text="0" styleClass="summary-value"
+                                   style="-fx-text-fill:#69F0AE;"/>
+                            <Label text="Available Seats" styleClass="summary-label"/>
+                        </VBox>
+                    </HBox>
+
+                    <!-- Toolbar -->
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="toolbar-card">
+                        <Label text="Fleet Overview" styleClass="section-title"/>
+                        <HBox HBox.hgrow="ALWAYS"/>
+                        <Button text="＋ Bus"     styleClass="btn-primary" onAction="#handleAddBus"/>
+                        <Button text="＋ Shuttle" styleClass="btn-primary" onAction="#handleAddShuttle"/>
+                        <Button text="＋ Train"   styleClass="btn-primary" onAction="#handleAddTrain"/>
+                        <Separator orientation="VERTICAL" style="-fx-padding:0 4 0 4;"/>
+                        <Button text="🗑 Remove"  styleClass="btn-danger"  onAction="#handleRemoveVehicle"/>
+                    </HBox>
+
+                    <!-- Fleet Table -->
+                    <TableView fx:id="tblFleet" VBox.vgrow="ALWAYS" styleClass="fleet-table">
+                        <columns>
+                            <TableColumn fx:id="colVehicleId" text="VEHICLE ID"  prefWidth="115"/>
+                            <TableColumn fx:id="colType"      text="TYPE"        prefWidth="130"/>
+                            <TableColumn fx:id="colDriver"    text="DRIVER"      prefWidth="140"/>
+                            <TableColumn fx:id="colRoute"     text="ROUTE"       prefWidth="135"/>
+                            <TableColumn fx:id="colStatus"    text="STATUS"      prefWidth="110"/>
+                            <TableColumn fx:id="colCapacity"  text="CAPACITY"    prefWidth="85"/>
+                            <TableColumn fx:id="colBooked"    text="BOOKED"      prefWidth="75"/>
+                            <TableColumn fx:id="colAvailable" text="AVAILABLE"   prefWidth="85"/>
+                        </columns>
+                        <placeholder>
+                            <Label text="No vehicles in fleet. Add one above." styleClass="placeholder-label"/>
+                        </placeholder>
+                    </TableView>
+
+                    <!-- Legend -->
+                    <HBox spacing="12" alignment="CENTER_LEFT" styleClass="legend-box">
+                        <Label text="STATUS:" styleClass="legend-label"/>
+                        <Label text="🟢 Depot — idle" styleClass="legend-item"/>
+                        <Label text="🔵 In-Transit — on route" styleClass="legend-item"/>
+                        <Label text="🔴 Maintenance — unavailable" styleClass="legend-item"/>
+                    </HBox>
+                </VBox>
+
+                <!-- ── PANE 1: ROUTE ASSIGNMENT ── -->
+                <VBox fx:id="paneRoutes" spacing="16" styleClass="content-pane" visible="false" managed="false">
+                    <padding><Insets top="20" right="24" bottom="20" left="24"/></padding>
+
+                    <VBox styleClass="glass-card" spacing="14">
+                        <Label text="Assign Driver &amp; Route" styleClass="card-heading"/>
+                        <GridPane hgap="16" vgap="14">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="130" prefWidth="130"/>
+                                <ColumnConstraints hgrow="ALWAYS" minWidth="280"/>
+                            </columnConstraints>
+                            <Label text="Vehicle:" GridPane.columnIndex="0" GridPane.rowIndex="0" styleClass="form-label"/>
+                            <ComboBox fx:id="cmbVehicle" maxWidth="Infinity"
+                                      GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS" prefWidth="280"/>
+                            <Label text="Route:" GridPane.columnIndex="0" GridPane.rowIndex="1" styleClass="form-label"/>
+                            <ComboBox fx:id="cmbRoute" maxWidth="Infinity"
+                                      GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" prefWidth="280"/>
+                            <Label text="Driver Name:" GridPane.columnIndex="0" GridPane.rowIndex="2" styleClass="form-label"/>
+                            <TextField fx:id="txtDriver" promptText="Enter driver name"
+                                       GridPane.columnIndex="1" GridPane.rowIndex="2" GridPane.hgrow="ALWAYS"/>
+                            <HBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                                <Button text="✔  Assign Route" styleClass="btn-success" onAction="#handleAssignRoute"/>
+                                <Button text="↺  Clear"        styleClass="btn-secondary" onAction="#handleClearAssignment"/>
+                            </HBox>
+                        </GridPane>
+                    </VBox>
+
+                    <Label fx:id="lblAssignResult" styleClass="result-label" wrapText="true"/>
+
+                    <VBox styleClass="glass-card" spacing="8">
+                        <Label text="▸  ROUTE DETAILS" styleClass="card-title"/>
+                        <Label fx:id="lblRouteDetail"
+                               text="Select a route from the dropdown to see distance and ETA."
+                               styleClass="card-body" wrapText="true"/>
+                    </VBox>
+                </VBox>
+
+                <!-- ── PANE 2: BOOKING ── -->
+                <VBox fx:id="paneBooking" spacing="14" styleClass="content-pane" visible="false" managed="false">
+                    <padding><Insets top="20" right="24" bottom="20" left="24"/></padding>
+
+                    <VBox styleClass="glass-card" spacing="14">
+                        <Label text="Book a Passenger" styleClass="card-heading"/>
+                        <GridPane hgap="16" vgap="14">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="135" prefWidth="135"/>
+                                <ColumnConstraints hgrow="ALWAYS" minWidth="260"/>
+                            </columnConstraints>
+                            <Label text="Passenger Name:" GridPane.columnIndex="0" GridPane.rowIndex="0" styleClass="form-label"/>
+                            <TextField fx:id="txtPassengerName" promptText="Full name"
+                                       GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS"/>
+                            <Label text="Vehicle:" GridPane.columnIndex="0" GridPane.rowIndex="1" styleClass="form-label"/>
+                            <ComboBox fx:id="cmbBookVehicle"
+                                      GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" prefWidth="260"/>
+                            <Label text="From Station:" GridPane.columnIndex="0" GridPane.rowIndex="2" styleClass="form-label"/>
+                            <ComboBox fx:id="cmbFromStation"
+                                      GridPane.columnIndex="1" GridPane.rowIndex="2" GridPane.hgrow="ALWAYS" prefWidth="260"/>
+                            <Label text="To Station:" GridPane.columnIndex="0" GridPane.rowIndex="3" styleClass="form-label"/>
+                            <ComboBox fx:id="cmbToStation"
+                                      GridPane.columnIndex="1" GridPane.rowIndex="3" GridPane.hgrow="ALWAYS" prefWidth="260"/>
+                            <HBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="4">
+                                <Button text="🎟  Book Seat"     styleClass="btn-success"   onAction="#handleBook"/>
+                                <Button text="🖨  Print Receipt" styleClass="btn-primary"   onAction="#handlePrintReceipt"/>
+                                <Button text="📋  Manifest"      styleClass="btn-secondary" onAction="#handleManifest"/>
+                            </HBox>
+                        </GridPane>
+                    </VBox>
+
+                    <Label fx:id="lblBookResult" styleClass="result-label" wrapText="true"/>
+
+                    <Label text="Passenger Log" styleClass="section-title"/>
+                    <TableView fx:id="tblPassengers" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colPid"      text="ID"        prefWidth="80"/>
+                            <TableColumn fx:id="colPname"    text="NAME"      prefWidth="170"/>
+                            <TableColumn fx:id="colPvehicle" text="VEHICLE"   prefWidth="105"/>
+                            <TableColumn fx:id="colPfrom"    text="FROM"      prefWidth="125"/>
+                            <TableColumn fx:id="colPto"      text="TO"        prefWidth="125"/>
+                            <TableColumn fx:id="colPseat"    text="SEAT"      prefWidth="65"/>
+                            <TableColumn fx:id="colPfare"    text="FARE (₹)"  prefWidth="95"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+
+                <!-- ── PANE 4: MAINTENANCE ── -->
+                <VBox fx:id="paneMaint" spacing="14" styleClass="content-pane" visible="false" managed="false">
+                    <padding><Insets top="20" right="24" bottom="20" left="24"/></padding>
+
+                    <VBox styleClass="glass-card" spacing="14">
+                        <Label text="Schedule Maintenance" styleClass="card-heading"/>
+                        <GridPane hgap="16" vgap="14">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="130" prefWidth="130"/>
+                                <ColumnConstraints hgrow="ALWAYS" minWidth="260"/>
+                            </columnConstraints>
+                            <Label text="Vehicle:" GridPane.columnIndex="0" GridPane.rowIndex="0" styleClass="form-label"/>
+                            <ComboBox fx:id="cmbMaintVehicle"
+                                      GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS" prefWidth="260"/>
+                            <Label text="Description:" GridPane.columnIndex="0" GridPane.rowIndex="1" styleClass="form-label"/>
+                            <TextField fx:id="txtMaintDesc" promptText="e.g. Oil change, Brake inspection"
+                                       GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS"/>
+                            <Label text="Scheduled Date:" GridPane.columnIndex="0" GridPane.rowIndex="2" styleClass="form-label"/>
+                            <DatePicker fx:id="dpMaintDate"
+                                        GridPane.columnIndex="1" GridPane.rowIndex="2" GridPane.hgrow="ALWAYS" prefWidth="200"/>
+                            <HBox GridPane.columnIndex="1" GridPane.rowIndex="3">
+                                <Button text="📅  Schedule Task" styleClass="btn-success"
+                                        onAction="#handleScheduleMaintenance"/>
+                            </HBox>
+                        </GridPane>
+                    </VBox>
+
+                    <Label fx:id="lblMaintResult" styleClass="result-label" wrapText="true"/>
+
+                    <Label text="Maintenance Log" styleClass="section-title"/>
+                    <TableView fx:id="tblMaintenance" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colTid"      text="TASK ID"     prefWidth="95"/>
+                            <TableColumn fx:id="colTvehicle" text="VEHICLE"     prefWidth="105"/>
+                            <TableColumn fx:id="colTdesc"    text="DESCRIPTION" prefWidth="250"/>
+                            <TableColumn fx:id="colTdate"    text="DATE"        prefWidth="115"/>
+                            <TableColumn fx:id="colTstatus"  text="STATUS"      prefWidth="105"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+
+            </StackPane>
+        </center>
+
+        <!-- ── BOTTOM STATUS BAR ── -->
+        <bottom>
+            <HBox styleClass="status-bar" spacing="16" alignment="CENTER_LEFT">
+                <padding><Insets top="6" right="18" bottom="6" left="18"/></padding>
+                <Label text="⬡ TRANSROUTE" styleClass="status-brand"/>
+                <Label text="|" styleClass="status-sep"/>
+                <Label text="Regional Transit Management System" styleClass="status-item"/>
+                <HBox HBox.hgrow="ALWAYS"/>
+                <Label text="Java Lab Project  •  v1.0" styleClass="status-item"/>
+            </HBox>
+        </bottom>
+
+    </BorderPane>
+</HBox>
